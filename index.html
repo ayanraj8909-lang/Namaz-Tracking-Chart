@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Namaz Tracking Chart</title>
+    <!-- Tailwind CSS for a modern, responsive design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            color: #1f2937;
+        }
+        .container {
+            max-width: 90%;
+            margin: auto;
+        }
+        .yes-btn:hover {
+            background-color: #34d399; /* Green-400 on hover */
+        }
+        .no-btn:hover {
+            background-color: #f87171; /* Red-400 on hover */
+        }
+        .selected-yes {
+            background-color: #10b981; /* Green-500 */
+            color: white;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .selected-no {
+            background-color: #ef4444; /* Red-500 */
+            color: white;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        table {
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+        th, td {
+            padding: 1rem;
+        }
+        th {
+            background-color: #e5e7eb;
+            font-weight: 600;
+        }
+        td {
+            background-color: white;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+        .how-to-use-modal {
+            max-width: 500px;
+        }
+        /* Custom scrollbar for better aesthetics */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e5e7eb;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #9ca3af;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6b7280;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 p-4 sm:p-8 md:p-12">
+
+    <!-- Main Container -->
+    <div class="container bg-white shadow-xl rounded-2xl p-6 sm:p-8 md:p-10 mb-8 overflow-hidden">
+        
+        <!-- Header -->
+        <header class="flex flex-col sm:flex-row justify-between items-center mb-6 sm:mb-8">
+            <h1 class="text-3xl sm:text-4xl font-bold text-center sm:text-left mb-4 sm:mb-0 text-gray-800">Namaz Tracking Chart</h1>
+            <button id="how-to-use-btn" class="bg-gray-200 text-gray-700 font-medium px-4 py-2 rounded-full hover:bg-gray-300 transition-colors duration-200">
+                How to Use
+            </button>
+        </header>
+
+        <!-- Control Panel -->
+        <div class="flex flex-col sm:flex-row items-center justify-center space-y-4 sm:space-y-0 sm:space-x-8 mb-8">
+            <!-- Month Selector -->
+            <div class="flex items-center space-x-2">
+                <label for="month-select" class="text-gray-600 font-medium">Select Month:</label>
+                <select id="month-select" class="bg-gray-50 border border-gray-300 rounded-lg py-2 px-4 focus:ring-2 focus:ring-green-500 focus:border-transparent transition-colors duration-200">
+                    <!-- Month options will be populated by JavaScript -->
+                </select>
+            </div>
+            
+            <!-- Year Selector -->
+            <div class="flex items-center space-x-2">
+                <label for="year-input" class="text-gray-600 font-medium">Select Year:</label>
+                <button id="prev-year-btn" class="bg-gray-200 text-gray-700 px-3 py-1.5 rounded-full hover:bg-gray-300 transition-colors duration-200">
+                    &lt;
+                </button>
+                <input type="number" id="year-input" class="w-24 text-center bg-gray-50 border border-gray-300 rounded-lg py-2 px-2 focus:ring-2 focus:ring-green-500 focus:border-transparent transition-colors duration-200" value="2024">
+                <button id="next-year-btn" class="bg-gray-200 text-gray-700 px-3 py-1.5 rounded-full hover:bg-gray-300 transition-colors duration-200">
+                    &gt;
+                </button>
+            </div>
+        </div>
+
+        <!-- Tracking Chart -->
+        <div id="chart-container" class="overflow-x-auto shadow-md rounded-lg">
+            <table class="w-full text-sm text-left rtl:text-right text-gray-500">
+                <thead class="text-xs text-gray-700 uppercase bg-gray-200">
+                    <tr>
+                        <th scope="col" class="py-3 px-6 rounded-tl-lg">Date</th>
+                        <th scope="col" class="py-3 px-6 text-center">Fajr</th>
+                        <th scope="col" class="py-3 px-6 text-center">Dhuhr</th>
+                        <th scope="col" class="py-3 px-6 text-center">Asr</th>
+                        <th scope="col" class="py-3 px-6 text-center">Maghrib</th>
+                        <th scope="col" class="py-3 px-6 text-center rounded-tr-lg">Isha</th>
+                    </tr>
+                </thead>
+                <tbody id="chart-body">
+                    <!-- Chart rows will be dynamically generated by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- How to Use Modal -->
+    <dialog id="how-to-use-modal" class="how-to-use-modal rounded-2xl p-6 shadow-xl backdrop:bg-gray-900/50">
+        <h2 class="text-2xl font-bold mb-4 text-gray-800">How to Use the Namaz Tracker</h2>
+        <ul class="list-disc list-inside space-y-3 text-gray-700">
+            <li><strong>Select Month & Year:</strong> Use the dropdown and year input to choose the month and year you want to track. The chart will automatically update.</li>
+            <li><strong>Mark Prayers:</strong> For each prayer (Fajr, Dhuhr, etc.), you will see two buttons: 'Yes' and 'No'.
+                <ul class="list-circle list-inside ml-6 mt-2 space-y-1">
+                    <li>Click the <strong>'Yes'</strong> button to mark a prayer as completed. The button will turn green.</li>
+                    <li>Click the <strong>'No'</strong> button if you missed a prayer. The button will turn red.</li>
+                    <li>Clicking one button will deselect the other, ensuring only one state is active at a time.</li>
+                </ul>
+            </li>
+            <li><strong>Undo a Selection:</strong> To clear a 'Yes' or 'No' selection and return the buttons to their normal state, simply <strong>double-click</strong> on the selected button.</li>
+            <li><strong>Your Progress is Saved:</strong> All your selections are automatically saved in your browser. You can close the page and come back later, and your tracking data for each month and year will still be here.</li>
+        </ul>
+        <div class="mt-6 text-right">
+            <button id="close-modal-btn" class="bg-gray-200 text-gray-700 font-medium px-4 py-2 rounded-full hover:bg-gray-300 transition-colors duration-200">
+                Got It!
+            </button>
+        </div>
+    </dialog>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Get DOM elements
+            const monthSelect = document.getElementById('month-select');
+            const yearInput = document.getElementById('year-input');
+            const prevYearBtn = document.getElementById('prev-year-btn');
+            const nextYearBtn = document.getElementById('next-year-btn');
+            const chartBody = document.getElementById('chart-body');
+            const howToUseBtn = document.getElementById('how-to-use-btn');
+            const howToUseModal = document.getElementById('how-to-use-modal');
+            const closeModalBtn = document.getElementById('close-modal-btn');
+
+            // Initialize date variables with current date
+            let currentDate = new Date();
+            let currentYear = currentDate.getFullYear();
+            let currentMonth = currentDate.getMonth();
+
+            const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+            const prayers = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+
+            // Function to generate and render the chart
+            function renderChart(year, month) {
+                // Clear the existing chart rows
+                chartBody.innerHTML = '';
+                
+                // Get the number of days in the selected month and year
+                const daysInMonth = new Date(year, month + 1, 0).getDate();
+                const trackingData = getTrackingData(year, month);
+
+                // Loop through each day of the month
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const date = new Date(year, month, day);
+                    const dayName = dayNames[date.getDay()];
+                    
+                    // Create a new row for each day
+                    const row = document.createElement('tr');
+                    row.classList.add('bg-white', 'border-b', 'hover:bg-gray-50');
+
+                    // Date cell
+                    const dateCell = document.createElement('td');
+                    dateCell.classList.add('py-4', 'px-6', 'font-medium', 'text-gray-900', 'whitespace-nowrap');
+                    dateCell.textContent = `${dayName}, ${day}`;
+                    row.appendChild(dateCell);
+
+                    // Prayer cells with Yes/No buttons
+                    prayers.forEach(prayer => {
+                        const prayerCell = document.createElement('td');
+                        prayerCell.classList.add('py-4', 'px-6', 'text-center');
+
+                        // Get the state for the current day and prayer from localStorage
+                        const state = trackingData[day] ? trackingData[day][prayer] : null;
+
+                        const yesBtn = createButton('Yes', 'yes-btn', 'bg-green-500', state === 'yes');
+                        const noBtn = createButton('No', 'no-btn', 'bg-red-500', state === 'no');
+
+                        // Add event listeners for single-click to toggle and double-click to undo
+                        yesBtn.addEventListener('click', () => handleButtonClick(year, month, day, prayer, 'yes'));
+                        yesBtn.addEventListener('dblclick', () => handleButtonDoubleClick(year, month, day, prayer));
+                        noBtn.addEventListener('click', () => handleButtonClick(year, month, day, prayer, 'no'));
+                        noBtn.addEventListener('dblclick', () => handleButtonDoubleClick(year, month, day, prayer));
+                        
+                        // Append buttons to the cell
+                        prayerCell.append(yesBtn, noBtn);
+                        row.appendChild(prayerCell);
+                    });
+
+                    chartBody.appendChild(row);
+                }
+            }
+
+            // Helper function to create a button with correct styling
+            function createButton(text, className, colorClass, isSelected) {
+                const btn = document.createElement('button');
+                btn.textContent = text;
+                btn.classList.add(
+                    'py-1.5', 'px-4', 'font-semibold', 'rounded-full', 'mx-1',
+                    'transition-all', 'duration-200', 'ease-in-out',
+                    isSelected ? (className === 'yes-btn' ? 'selected-yes' : 'selected-no') : 'bg-gray-200'
+                );
+                // Add the hover class based on button type
+                if (className === 'yes-btn') {
+                    btn.classList.add('yes-btn', 'text-gray-700');
+                } else if (className === 'no-btn') {
+                    btn.classList.add('no-btn', 'text-gray-700');
+                }
+                btn.dataset.action = text.toLowerCase();
+                return btn;
+            }
+
+            // Function to handle a single click on a button
+            function handleButtonClick(year, month, day, prayer, action) {
+                const trackingData = getTrackingData(year, month);
+                
+                if (!trackingData[day]) {
+                    trackingData[day] = {};
+                }
+                
+                // If the same action is clicked again, it acts as a toggle to clear the state
+                if (trackingData[day][prayer] === action) {
+                     delete trackingData[day][prayer];
+                } else {
+                    trackingData[day][prayer] = action;
+                }
+                
+                saveTrackingData(year, month, trackingData);
+                renderChart(year, month);
+            }
+            
+            // Function to handle a double-click on a button to undo a selection
+            function handleButtonDoubleClick(year, month, day, prayer) {
+                const trackingData = getTrackingData(year, month);
+                if (trackingData[day] && trackingData[day][prayer]) {
+                    delete trackingData[day][prayer];
+                    saveTrackingData(year, month, trackingData);
+                    renderChart(year, month);
+                }
+            }
+            
+            // --- Local Storage Functions ---
+            // Key format: 'namaz-tracking-YYYY-MM'
+            function getStorageKey(year, month) {
+                return `namaz-tracking-${year}-${month}`;
+            }
+
+            function getTrackingData(year, month) {
+                const key = getStorageKey(year, month);
+                const data = localStorage.getItem(key);
+                return data ? JSON.parse(data) : {};
+            }
+
+            function saveTrackingData(year, month, data) {
+                const key = getStorageKey(year, month);
+                localStorage.setItem(key, JSON.stringify(data));
+            }
+
+            // --- UI Setup & Event Listeners ---
+            function setupUI() {
+                // Populate month select dropdown
+                monthNames.forEach((month, index) => {
+                    const option = document.createElement('option');
+                    option.value = index;
+                    option.textContent = month;
+                    monthSelect.appendChild(option);
+                });
+
+                // Set initial values
+                monthSelect.value = currentMonth;
+                yearInput.value = currentYear;
+                renderChart(currentYear, currentMonth);
+
+                // Month/Year change listeners
+                monthSelect.addEventListener('change', (e) => {
+                    currentMonth = parseInt(e.target.value);
+                    renderChart(currentYear, currentMonth);
+                });
+                yearInput.addEventListener('change', (e) => {
+                    const newYear = parseInt(e.target.value);
+                    if (!isNaN(newYear) && newYear >= 1900 && newYear <= 2100) {
+                        currentYear = newYear;
+                        renderChart(currentYear, currentMonth);
+                    }
+                });
+                prevYearBtn.addEventListener('click', () => {
+                    currentYear--;
+                    yearInput.value = currentYear;
+                    renderChart(currentYear, currentMonth);
+                });
+                nextYearBtn.addEventListener('click', () => {
+                    currentYear++;
+                    yearInput.value = currentYear;
+                    renderChart(currentYear, currentMonth);
+                });
+
+                // "How to Use" modal functionality
+                howToUseBtn.addEventListener('click', () => howToUseModal.showModal());
+                closeModalBtn.addEventListener('click', () => howToUseModal.close());
+            }
+
+            // Initialize the UI on page load
+            setupUI();
+        });
+    </script>
+</body>
+</html>
